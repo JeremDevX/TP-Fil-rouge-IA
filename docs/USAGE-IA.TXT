@@ -160,7 +160,7 @@ VÉRIFICATION : deux exécutions du script ont donné les mêmes effectifs :
 TEMPS      : à estimer par l’auteur
 --------------------------------------------------------------------------------
 
-ENTRÉE 007 — À COMPLÉTER
+ENTRÉE 007
 --------------------------------------------------------------------------------
 #ID        : 007
 DATE       : 2026-12-02
@@ -196,7 +196,7 @@ VÉRIFICATION : 12 080 messages, 12 000 sinistres distincts, 11 883 valides et
                117 rejets. dbt build : 33 réussites, 0 erreur (5 modèles,
                28 tests). Montant total identique avant et après la jointure.
                Erreurs volontaires sur une copie, toutes détectées.
-TEMPS      : gagné environ 3h
+TEMPS      : gagné environ 4h
 --------------------------------------------------------------------------------
 
 ENTRÉE 008 — À COMPLÉTER
@@ -329,6 +329,38 @@ VÉRIFICATION : Ajout relu et comparé au texte retenu. Le diff d’AGENTS.md
                target et logs sont ignorés par Git.
 TEMPS      : À compléter (gain ou perte non estimé)
 --------------------------------------------------------------------------------
+
+ENTRÉE 012
+--------------------------------------------------------------------------------
+#ID        : 012
+DATE       : 2026-12-02
+AUTEUR     : Melissa
+LOT TP     : L2
+OUTIL      : Claude Code (Claude Opus 5.5)
+POURQUOI   : Intégrer les corrections de Jérémie (entrées 010 et 011) et
+             terminer les lots B, C et D.
+DEMANDE    : Vérifier l'état du dépôt, garder la version de Jérémie en cas de
+             conflit, revoir et corriger les lots C et D, créer le fichier de
+             sel et ajouter les stewards.
+RÉSULTAT   : ACCEPTÉ APRÈS CORRECTION
+CE QUI A ÉTÉ REFUSÉ / CORRIGÉ :
+             - Ma modification de docs/architecture.md, en conflit avec celle
+               de Jérémie, a été annulée.
+             - Les modèles écrits avec l'IA ne suivaient plus ses corrections.
+               Sans prestataire, deux tests échouaient : corrigé. Le test
+               « non vide » de prestataire_agree a été retiré.
+             - Contrat retiré : les données d'audit sont conservées, mais six
+               tests échouent encore. Cas absent de nos données, question
+               posée à Jérémie.
+             - Erreur de l'IA : elle a lancé par accident un script d'une autre
+               session. Il s'est arrêté avant de modifier un fichier.
+VÉRIFICATION : Essais sur une copie de la base : données actuelles, prestataire
+               vide, contrat retiré. Build final sur la base réelle : 94
+               réussites, 0 erreur (13 modèles, 81 tests). 11 883 valides,
+               117 rejets, 9 067 labels inconnus. Cinq tests pytest réussis.
+TEMPS      : gagné environ 2h
+--------------------------------------------------------------------------------
+
 
 BILAN FINAL (obligatoire, 10-15 lignes)
 - Où l'IA vous a fait gagner le plus de temps :
