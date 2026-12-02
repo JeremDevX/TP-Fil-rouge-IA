@@ -404,6 +404,22 @@ VÉRIFICATION : Huit cas de régression rejoués en mode fichier sur DuckDB
 TEMPS      : À compléter (gain ou perte non estimé)
 --------------------------------------------------------------------------------
 
+ENTRÉE 014 — Exécution et preuves du L2
+--------------------------------------------------------------------------------
+#ID        : 014
+DATE       : 2026-12-02
+AUTEUR     : Jérémie
+LOT TP     : L2
+OUTIL      : Codex, sous-agents GPT-6.2 Sol (Max)
+POURQUOI   : Réunir les preuves du L2 pour la relecture.
+DEMANDE    : Exécuter le L2 et préparer ses preuves et sa carte, avec une revue distincte demandée à un sous-agent par tâche.
+RÉSULTAT   : ACCEPTÉ
+CE QUI A ÉTÉ REFUSÉ / CORRIGÉ : Carte et exemple de rejet précisés après revue.
+VÉRIFICATION : dbt build réussi sur le Bronze Kafka existant (14 modèles,
+               82 tests), 7 tests Python réussis et 5 revues distinctes.
+TEMPS      :
+--------------------------------------------------------------------------------
+
 BILAN FINAL (obligatoire, 10-15 lignes)
 - Où l'IA vous a fait gagner le plus de temps :
 - Où elle vous a induits en erreur :

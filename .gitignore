@@ -10,6 +10,7 @@ monitoring/predictions.jsonl
 data/raw/_FORMATEUR_*
 dbt/maa/target/
 dbt/maa/logs/
+dbt/maa/.user.yml
 .env
 __pycache__/
 
