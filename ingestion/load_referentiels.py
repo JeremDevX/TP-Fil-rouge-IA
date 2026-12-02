@@ -15,7 +15,7 @@ COLUMNS = {
     "prestataires": "id_prestataire raison_sociale type_prestataire code_postal agree_maa siret".split(),
     "enquetes": "id_sinistre date_ouverture date_cloture conclusion enqueteur".split(),
 }
-VERSIONED_REFERENTIALS = {"contrats", "prestataires"}
+VERSIONED_REFERENTIALS = {"assures", "contrats", "prestataires", "enquetes"}
 
 
 def load_export(db, directory, table, columns) -> tuple[str, bool]:

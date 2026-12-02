@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_assures
+    description: Une ligne par assuré, sans identifiant direct (nom, email, téléphone, IBAN).
+    columns:
+      - name: id_assure
+        data_tests: [unique, not_null]
+      - name: sexe
+        data_tests: [not_null]
+      - name: date_naissance
+        data_tests: [not_null]
+      - name: zone
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [urbaine, periurbaine, rurale]}
+      - name: date_adhesion
+        data_tests: [not_null]

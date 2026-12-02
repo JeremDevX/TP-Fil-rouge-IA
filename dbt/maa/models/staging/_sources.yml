@@ -9,12 +9,12 @@ sources:
         meta: {owner: "Direction Indemnisation", steward: "steward.sinistres@maa", sensibilite: "C3 - confidentiel"}
         loaded_at_field: ingested_at
       - name: assures
-        meta: {owner: "Direction Clients", sensibilite: "C4 - données personnelles directes"}
+        meta: {owner: "Direction Clients", steward: "steward.assures@maa", sensibilite: "C4 - données personnelles directes"}
       - name: contrats
-        meta: {owner: "Direction Produits", sensibilite: "C2 - interne"}
+        meta: {owner: "Direction Produits", steward: "steward.contrats@maa", sensibilite: "C2 - interne"}
       - name: prestataires
-        meta: {owner: "Direction Achats", sensibilite: "C2 - interne"}
+        meta: {owner: "Direction Achats", steward: "steward.prestataires@maa", sensibilite: "C2 - interne"}
       - name: referentiels_imports
-        description: Empreintes et ordre d'import des exports de contrats et de prestataires.
+        description: Empreintes et ordre d'import des quatre référentiels.
       - name: enquetes
-        meta: {owner: "Cellule Anti-Fraude", sensibilite: "C4 - données relatives à des soupçons d'infraction"}
+        meta: {owner: "Cellule Anti-Fraude", steward: "steward.enquetes@maa", sensibilite: "C4 - données relatives à des soupçons d'infraction"}

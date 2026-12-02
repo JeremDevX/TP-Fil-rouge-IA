@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_enquetes
+    description: Une ligne par sinistre enquêté, avec sa conclusion.
+    columns:
+      - name: id_sinistre
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: "ref('stg_sinistres')", field: id_sinistre}
+      - name: date_ouverture
+        data_tests: [not_null]
+      - name: date_cloture
+        data_tests: [not_null]
+      - name: conclusion
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [fraude_confirmee, sinistre_legitime]}
