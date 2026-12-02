@@ -361,6 +361,48 @@ VÉRIFICATION : Essais sur une copie de la base : données actuelles, prestatair
 TEMPS      : gagné environ 2h
 --------------------------------------------------------------------------------
 
+ENTRÉE 013 — À COMPLÉTER
+--------------------------------------------------------------------------------
+#ID        : 013
+DATE       : 2026-12-02
+AUTEUR     : Jérémie
+LOT TP     : L2
+OUTIL      : Codex, avec cinq sous-agents GPT-6.2 Sol (Max)
+POURQUOI   : Obtenir une seconde revue des trois livraisons réalisées avec
+             Claude Code par ma collègue sur les assurés et les enquêtes,
+             le schéma en étoile et l’apprentissage automatique (ML).
+DEMANDE    : Relire les trois commits, reproduire les constats et appliquer
+             les huit corrections retenues avec l’aide des sous-agents.
+RÉSULTAT   : ACCEPTÉ APRÈS CORRECTION
+CE QUI A ÉTÉ REFUSÉ / CORRIGÉ :
+             1. Retirer un contrat cassait la jointure vers sa dimension.
+                Conserver une ligne avec sa dernière version connue.
+             2. Un nouvel export modifiait le ratio et l’agrément des
+                dossiers passés. Utiliser les exports connus avant le jour
+                de déclaration et laisser inconnues les valeurs sans
+                historique daté.
+             3. Des valeurs hors domaine passaient en Gold et en ML.
+                Filtrer les catégories et le format du code postal en Silver.
+             4. Sur une ancienne base, le registre partiel masquait les
+                assurés et enquêtes. Lire l’unique export Bronze disponible
+                et demander un réimport si plusieurs versions sont ambiguës.
+             5. ML refusait un canal inconnu ou une franchise absente.
+                Accepter les valeurs manquantes prévues en Silver et Gold.
+             6. Un plafond à zéro produisait un ratio infini sans erreur.
+                Écarter les plafonds non positifs et les signaler en Silver.
+             7. Le build acceptait une clôture antérieure à la déclaration.
+                Contrôler l’ordre déclaration, ouverture, clôture.
+             8. L’audit classait des mineurs dans la tranche 18–25.
+                Ajouter la tranche <18 et tester les seuils d’âge.
+VÉRIFICATION : Huit cas de régression rejoués en mode fichier sur DuckDB
+               temporaire, avec données synthétiques. Jeu nominal avec
+               11 883 sinistres valides et 117 rejets. dbt build valide
+               14 modèles et 82 tests. Sept tests Python et la commande
+               dbt docs generate réussissent. La valeur témoin du sel
+               est absente des artefacts dbt.
+               Corrections dans le commit a2b8a4b.
+TEMPS      : À compléter (gain ou perte non estimé)
+--------------------------------------------------------------------------------
 
 BILAN FINAL (obligatoire, 10-15 lignes)
 - Où l'IA vous a fait gagner le plus de temps :
