@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stg_historique_contrats
+    description: Une ligne normalisée par ligne d'export, avec son empreinte d'origine.
+    columns:
+      - name: formule
+        description: Formule connue pour le produit. Vide si le code est absent ou hors du catalogue.
+      - name: plafond_garantie
+        description: Montant entier strictement positif. Vide si le plafond brut est absent ou invalide.
+
+unit_tests:
+  - name: stg_historique_contrats_valide_produit_formule_et_plafond
+    model: stg_historique_contrats
+    given:
+      - input: source('bronze', 'contrats')
+        rows:
+          - {_source_sha256: test-1, produit: ' AUTO ', formule: ' TIERS_PLUS ', plafond_garantie: '8000'}
+          - {_source_sha256: test-2, produit: habitation, formule: confort, plafond_garantie: '30000'}
+          - {_source_sha256: test-3, produit: auto, formule: premium, plafond_garantie: '0'}
+          - {_source_sha256: test-4, produit: habitation, formule: hors-catalogue, plafond_garantie: '-1'}
+          - {_source_sha256: test-5, produit: hors-catalogue, formule: tiers, plafond_garantie: invalide}
+    expect:
+      rows:
+        - {_source_sha256: test-1, produit: auto, formule: tiers_plus, plafond_garantie: 8000}
+        - {_source_sha256: test-2, produit: habitation, formule: confort, plafond_garantie: 30000}
+        - {_source_sha256: test-3, produit: auto, formule: null, plafond_garantie: null}
+        - {_source_sha256: test-4, produit: habitation, formule: null, plafond_garantie: null}
+        - {_source_sha256: test-5, produit: null, formule: null, plafond_garantie: null}

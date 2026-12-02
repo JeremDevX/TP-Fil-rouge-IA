@@ -30,6 +30,7 @@ Chaque lot a sa fiche dans [docs/syntheses](docs/syntheses/), avec les étapes d
 
 - [L0 · Cadrer le projet et préparer le poste](docs/syntheses/L0-cadrage-installation.md)
 - [L1 · Amener les données brutes jusqu’à DuckDB](docs/syntheses/L1-ingestion.md)
+- [L2 · Vérifier le pipeline et le schéma en étoile](docs/syntheses/L2-modele-etoile.md)
 
 ## Contribution
 

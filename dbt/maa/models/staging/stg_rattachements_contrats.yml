@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: stg_rattachements_contrats
+    description: Dernières conditions et dernier rattachement par contrat, y compris les contrats retirés de l'export courant.
+    columns:
+      - name: id_contrat
+        data_tests: [unique, not_null]
+      - name: id_assure
+        description: Dernier rattachement connu. Vide si l'historique est ambigu ou incomplet.

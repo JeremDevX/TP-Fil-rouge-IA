@@ -150,7 +150,7 @@ Les quatre lignes du mardi représentent deux **versions** de deux contrats. Pou
 
 **Et si le dernier CSV est invalide ?** Reprenez le lundi avec deux lignes en base. Mardi, le chargeur prépare les deux lignes du nouvel export de contrats, puis découvre un champ manquant dans le fichier des enquêtes. La transaction annule aussi l’ajout des contrats. On reste à **deux** lignes. Une fois le fichier corrigé, le même import peut être repris depuis le début et le total passe à **quatre**. Ici, « brut » autorise une forme métier inhabituelle, comme une date en texte. Le lecteur a tout de même besoin du bon nombre de colonnes pour savoir dans quel champ placer chaque valeur.
 
-**Vérification reproductible.** Lancez `.venv/bin/python -m pytest -q tests/test_load_referentiels.py`. Le test construit des fichiers temporaires, conserve un identifiant commençant par des zéros et un champ contenant une virgule, puis essaie un dernier CSV incomplet. Le résultat attendu est `1 passed`. Il vérifie à la fois ce qui est conservé et ce qui doit être annulé, sans modifier les exports du projet.
+**Vérification reproductible.** Lancez `.venv/bin/python -m pytest -q tests/test_load_referentiels.py`. Les tests construisent des fichiers temporaires et doivent tous réussir. Le test de reprise conserve un identifiant commençant par des zéros et un champ contenant une virgule, puis essaie un dernier CSV incomplet pour vérifier l’annulation du lot.
 
 ## Répondre aux trois questions de réflexion
 

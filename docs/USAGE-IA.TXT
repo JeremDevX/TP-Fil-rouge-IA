@@ -160,6 +160,266 @@ VÉRIFICATION : deux exécutions du script ont donné les mêmes effectifs :
 TEMPS      : à estimer par l’auteur
 --------------------------------------------------------------------------------
 
+ENTRÉE 007
+--------------------------------------------------------------------------------
+#ID        : 007
+DATE       : 2026-12-02
+AUTEUR     : Melissa
+LOT TP     : L2
+OUTIL      : Claude Code (Claude Opus 5.5)
+POURQUOI   : faire l'état des lieux du dépôt, comprendre le lot L2 et avancer
+             étape par étape (doublons, nettoyage, rejets).
+DEMANDE    : état des lieux, commit de départ et répartition, puis explications
+             et aide à l'écriture de stg_sinistres.sql.
+RÉSULTAT   : ACCEPTÉ APRÈS CORRECTION
+CE QUI A ÉTÉ REFUSÉ / CORRIGÉ :
+             - Refusé : l'IA a écrit tout L2 sans qu'on le demande. Code mis de
+               côté, puis travail repris pas à pas. La quarantaine, les contrats
+               et les prestataires, issus de cet essai, ont été repris et
+               testés.
+             - Oubli de l'IA : 7 champs manquaient dans stg_sinistres. Ajoutés.
+             - Relecture de Jérémie (entrée 008), 5 problèmes corrigés : JSON
+               illisible qui bloquait la vue, sinistres sans identifiant
+               confondus, contrat vide accepté, aucun test du résultat,
+               description absente des colonnes.
+             - Après cette relecture : des tests ajoutés aux nouveaux modèles,
+               et un identifiant vide y compte comme absent.
+             - Relecture de Jérémie (entrée 009), 5 autres corrections sur la
+               quarantaine, les contrats et les prestataires.
+             - Table des sinistres valides (fct_sinistres), reprise de l'essai.
+               Défaut corrigé : sans assuré trouvé, une fausse clé était créée.
+               La clé reste maintenant vide et un test échoue.
+             - INCIDENT : une commande de l'IA devait afficher des lignes de
+               assures.csv et enquetes.csv. L'IA indique que la sortie a été
+               coupée avant, et a supprimé le fichier temporaire.
+VÉRIFICATION : 12 080 messages, 12 000 sinistres distincts, 11 883 valides et
+               117 rejets. dbt build : 33 réussites, 0 erreur (5 modèles,
+               28 tests). Montant total identique avant et après la jointure.
+               Erreurs volontaires sur une copie, toutes détectées.
+TEMPS      : gagné environ 4h
+--------------------------------------------------------------------------------
+
+ENTRÉE 008 — À COMPLÉTER
+--------------------------------------------------------------------------------
+#ID        : 008
+DATE       : 2026-12-02
+AUTEUR     : Jérémie
+LOT TP     : L2
+OUTIL      : Codex, seconde IA pour la revue et les corrections
+POURQUOI   : Obtenir un second avis sur stg_sinistres, que ma collègue a
+             réalisé avec Claude. Je voulais vérifier les cas que le jeu du
+             TP ne déclenche pas.
+DEMANDE    : Revoir uniquement ce premier modèle, reproduire les constats,
+             puis appliquer les cinq corrections justifiées par les preuves.
+RÉSULTAT   : ACCEPTÉ APRÈS CORRECTION
+CE QUI A ÉTÉ REFUSÉ / CORRIGÉ :
+             1. Un JSON mal formé bloquait la vue à la lecture. Il reste
+                visible avec json_invalide et la vue reste consultable.
+             2. Deux événements sans identifiant étaient ramenés à une ligne
+                valide. Chacun est conservé avec id_sinistre_manquant.
+                Le premier événement reste retenu pour un identifiant connu.
+             3. Un contrat vide ou composé d'espaces passait la validation.
+                Ces cas reçoivent désormais le motif contrat_manquant.
+             4. Le build créait la vue sans vérifier les lignes. Le nouveau
+                test dbt compare les lignes et les motifs attendus après rejeu.
+             5. La description était présente dans le JSON source.
+                Le modèle l'expose en texte et le test vérifie sa valeur.
+VÉRIFICATION : dbt build --select stg_sinistres sur une base DuckDB temporaire.
+               Le test échoue avant correction sur la colonne description
+               absente, puis passe avec la création de la vue (2 réussites).
+               Jeu du TP chargé depuis le fichier. Sur 12 080 événements,
+               80 doublons, 11 883 sinistres valides et 117 rejets.
+               Le contrôle couvre le mode fichier. Kafka réel non testé.
+TEMPS      : À compléter (gain ou perte non estimé)
+--------------------------------------------------------------------------------
+
+ENTRÉE 009 — À COMPLÉTER
+--------------------------------------------------------------------------------
+#ID        : 009
+DATE       : 2026-12-02
+AUTEUR     : Jérémie
+LOT TP     : L2
+OUTIL      : Codex, seconde IA pour la revue et les corrections
+POURQUOI   : Obtenir un second avis sur la quarantaine et les modèles
+             contrats et prestataires réalisés par ma collègue avec Claude.
+             Je voulais vérifier ce que les tests du jeu nominal ne
+             montraient pas.
+DEMANDE    : Relire les trois modèles et leurs tests, puis appliquer les
+             cinq corrections retenues à partir de cas reproduits.
+RÉSULTAT   : ACCEPTÉ APRÈS CORRECTION
+CE QUI A ÉTÉ REFUSÉ / CORRIGÉ :
+             1. Deux exports rendaient les identifiants non uniques.
+                Silver lit le dernier export enregistré. Le rejeu d’un
+                ancien fichier ne réactive pas les lignes retirées.
+             2. Un rejet remplacé par un doublon passait les tests.
+                La comparaison des positions détecte le rejet manquant
+                et la ligne en trop, même si le total est identique.
+             3. Une date de fin, une prime et une franchise illisibles
+                devenaient NULL sans alerte. Un test dbt signale désormais
+                les valeurs renseignées qui échouent à la conversion.
+             4. Le montant brut pouvait recopier un texte libre en Gold.
+                La quarantaine conserve le motif et la provenance Bronze.
+             5. Un code postal composé d’espaces était gardé. Il devient
+                NULL et le typage texte préserve les zéros en tête.
+VÉRIFICATION : Build ciblé sur DuckDB temporaire avec 4 modèles et 17 tests
+               réussis. Jeu du TP avec 117 rejets, 4 909 contrats et 120
+               prestataires. Quatre tests pytest réussis. Les essais
+               négatifs signalent 2 écarts de quarantaine et 3 conversions
+               invalides. Vérification sur fichiers, Kafka réel non testé.
+TEMPS      : À compléter (gain ou perte non estimé)
+--------------------------------------------------------------------------------
+
+ENTRÉE 010 — À COMPLÉTER
+--------------------------------------------------------------------------------
+#ID        : 010
+DATE       : 2026-12-02
+AUTEUR     : Jérémie
+LOT TP     : L2
+OUTIL      : Codex, seconde IA pour la revue et les corrections
+POURQUOI   : Obtenir un second avis sur la table des sinistres valides
+             et ses tests, réalisés par ma collègue avec Claude.
+DEMANDE    : Relire fct_sinistres, reproduire les constats et appliquer
+             les cinq corrections retenues.
+RÉSULTAT   : ACCEPTÉ APRÈS CORRECTION
+CE QUI A ÉTÉ REFUSÉ / CORRIGÉ :
+             1. Un témoin apparaissait dans le SQL compilé, le manifeste
+                et le journal dbt. DuckDB lit désormais le sel dans un
+                fichier local obligatoire. La valeur de repli est retirée.
+             2. Le retrait d'un contrat rendait 17 faits sans clé d'assuré.
+                Les faits utilisent le dernier rattachement connu. Ils
+                conservent une ligne chacun après le retrait.
+             3. Un canal hors liste était recopié en Gold. Il devient NULL
+                et les codes connus restent utilisables.
+             4. Une déclaration valide en Silver sans prestataire faisait
+                échouer Gold. Le champ est facultatif. Le contrôle
+                continue de signaler les références renseignées inconnues.
+             5. Un délai faux et un prestataire existant, mais incorrect,
+                passaient les tests. La comparaison Silver/Gold détecte
+                maintenant chacun de ces écarts.
+VÉRIFICATION : Build ciblé sur DuckDB temporaire avec six modèles et
+               29 tests réussis. Jeu du TP avec 11 883 sinistres valides
+               uniques et 117 rejets. Cinq tests pytest réussis. Le test
+               de non-exposition échoue sur l'ancienne macro et passe
+               après correction. Essais de retrait et de parité concluants.
+               Vérification sur fichiers, Kafka réel non testé.
+TEMPS      : À compléter (gain ou perte non estimé)
+--------------------------------------------------------------------------------
+
+ENTRÉE 011 — À COMPLÉTER
+--------------------------------------------------------------------------------
+#ID        : 011
+DATE       : 2026-12-02
+AUTEUR     : Jérémie
+LOT TP     : L2
+OUTIL      : Codex
+POURQUOI   : Renforcer les règles du dépôt pour éviter de publier par Git
+             une valeur destinée à rester locale, notamment le sel de
+             pseudonymisation.
+DEMANDE    : Proposer les interdictions à ajouter dans AGENTS.md, reprendre
+             la formulation à l’infinitif et insérer le texte retenu.
+RÉSULTAT   : ACCEPTÉ APRÈS CORRECTION
+CE QUI A ÉTÉ REFUSÉ / CORRIGÉ :
+             La proposition a été reformulée à l’infinitif dans la puce
+             « Interdit » de la section Permissions. L’ajout couvre l’usage
+             d’un sel de repli, le stockage du fichier de sel dans le dépôt,
+             l’exposition de sa valeur dans les sorties dbt et le texte
+             libre non validé dans Gold ou ML.
+VÉRIFICATION : Ajout relu et comparé au texte retenu. Le diff d’AGENTS.md
+               est limité à la puce « Interdit ». Les répertoires dbt
+               target et logs sont ignorés par Git.
+TEMPS      : À compléter (gain ou perte non estimé)
+--------------------------------------------------------------------------------
+
+ENTRÉE 012
+--------------------------------------------------------------------------------
+#ID        : 012
+DATE       : 2026-12-02
+AUTEUR     : Melissa
+LOT TP     : L2
+OUTIL      : Claude Code (Claude Opus 5.5)
+POURQUOI   : Intégrer les corrections de Jérémie (entrées 010 et 011) et
+             terminer les lots B, C et D.
+DEMANDE    : Vérifier l'état du dépôt, garder la version de Jérémie en cas de
+             conflit, revoir et corriger les lots C et D, créer le fichier de
+             sel et ajouter les stewards.
+RÉSULTAT   : ACCEPTÉ APRÈS CORRECTION
+CE QUI A ÉTÉ REFUSÉ / CORRIGÉ :
+             - Ma modification de docs/architecture.md, en conflit avec celle
+               de Jérémie, a été annulée.
+             - Les modèles écrits avec l'IA ne suivaient plus ses corrections.
+               Sans prestataire, deux tests échouaient : corrigé. Le test
+               « non vide » de prestataire_agree a été retiré.
+             - Contrat retiré : les données d'audit sont conservées, mais six
+               tests échouent encore. Cas absent de nos données, question
+               posée à Jérémie.
+             - Erreur de l'IA : elle a lancé par accident un script d'une autre
+               session. Il s'est arrêté avant de modifier un fichier.
+VÉRIFICATION : Essais sur une copie de la base : données actuelles, prestataire
+               vide, contrat retiré. Build final sur la base réelle : 94
+               réussites, 0 erreur (13 modèles, 81 tests). 11 883 valides,
+               117 rejets, 9 067 labels inconnus. Cinq tests pytest réussis.
+TEMPS      : gagné environ 2h
+--------------------------------------------------------------------------------
+
+ENTRÉE 013 — À COMPLÉTER
+--------------------------------------------------------------------------------
+#ID        : 013
+DATE       : 2026-12-02
+AUTEUR     : Jérémie
+LOT TP     : L2
+OUTIL      : Codex, avec cinq sous-agents GPT-6.2 Sol (Max)
+POURQUOI   : Obtenir une seconde revue des trois livraisons réalisées avec
+             Claude Code par ma collègue sur les assurés et les enquêtes,
+             le schéma en étoile et l’apprentissage automatique (ML).
+DEMANDE    : Relire les trois commits, reproduire les constats et appliquer
+             les huit corrections retenues avec l’aide des sous-agents.
+RÉSULTAT   : ACCEPTÉ APRÈS CORRECTION
+CE QUI A ÉTÉ REFUSÉ / CORRIGÉ :
+             1. Retirer un contrat cassait la jointure vers sa dimension.
+                Conserver une ligne avec sa dernière version connue.
+             2. Un nouvel export modifiait le ratio et l’agrément des
+                dossiers passés. Utiliser les exports connus avant le jour
+                de déclaration et laisser inconnues les valeurs sans
+                historique daté.
+             3. Des valeurs hors domaine passaient en Gold et en ML.
+                Filtrer les catégories et le format du code postal en Silver.
+             4. Sur une ancienne base, le registre partiel masquait les
+                assurés et enquêtes. Lire l’unique export Bronze disponible
+                et demander un réimport si plusieurs versions sont ambiguës.
+             5. ML refusait un canal inconnu ou une franchise absente.
+                Accepter les valeurs manquantes prévues en Silver et Gold.
+             6. Un plafond à zéro produisait un ratio infini sans erreur.
+                Écarter les plafonds non positifs et les signaler en Silver.
+             7. Le build acceptait une clôture antérieure à la déclaration.
+                Contrôler l’ordre déclaration, ouverture, clôture.
+             8. L’audit classait des mineurs dans la tranche 18–25.
+                Ajouter la tranche <18 et tester les seuils d’âge.
+VÉRIFICATION : Huit cas de régression rejoués en mode fichier sur DuckDB
+               temporaire, avec données synthétiques. Jeu nominal avec
+               11 883 sinistres valides et 117 rejets. dbt build valide
+               14 modèles et 82 tests. Sept tests Python et la commande
+               dbt docs generate réussissent. La valeur témoin du sel
+               est absente des artefacts dbt.
+               Corrections dans le commit a2b8a4b.
+TEMPS      : À compléter (gain ou perte non estimé)
+--------------------------------------------------------------------------------
+
+ENTRÉE 014 — Exécution et preuves du L2
+--------------------------------------------------------------------------------
+#ID        : 014
+DATE       : 2026-12-02
+AUTEUR     : Jérémie
+LOT TP     : L2
+OUTIL      : Codex, sous-agents GPT-6.2 Sol (Max)
+POURQUOI   : Réunir les preuves du L2 pour la relecture.
+DEMANDE    : Exécuter le L2 et préparer ses preuves et sa carte, avec une revue distincte demandée à un sous-agent par tâche.
+RÉSULTAT   : ACCEPTÉ
+CE QUI A ÉTÉ REFUSÉ / CORRIGÉ : Carte et exemple de rejet précisés après revue.
+VÉRIFICATION : dbt build réussi sur le Bronze Kafka existant (14 modèles,
+               82 tests), 7 tests Python réussis et 5 revues distinctes.
+TEMPS      :
+--------------------------------------------------------------------------------
+
 BILAN FINAL (obligatoire, 10-15 lignes)
 - Où l'IA vous a fait gagner le plus de temps :
 - Où elle vous a induits en erreur :

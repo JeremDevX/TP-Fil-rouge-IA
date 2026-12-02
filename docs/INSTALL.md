@@ -2,6 +2,23 @@
 ## Prérequis poste
 - 8 Go RAM minimum (profil socle), 16 Go conseillés pour lineage + ml simultanés · 10 Go disque · Docker Desktop ou Docker Engine + Compose v2 · Python 3.11 · Git
 - Ollama : `ollama pull qwen2.5:1.5b` (RAG) et `ollama pull qwen2.5-coder:1.5b` (revue de code ; le 7B, Apache 2.0, est meilleur si le poste le permet)
+
+## Sel de pseudonymisation (L2)
+
+Avant le premier `make dbt` qui construit les sinistres valides, placez le sel dans un fichier privé hors du dépôt. Si un sel était déjà utilisé, reprenez la même valeur pour conserver les clés d’assuré. Pour une première configuration, les commandes suivantes créent le fichier seulement s’il manque.
+
+```bash
+mkdir -p "$HOME/.config/maa"
+export MAA_PSEUDO_SALT_FILE="$HOME/.config/maa/pseudo_salt"
+if [ ! -e "$MAA_PSEUDO_SALT_FILE" ]; then
+    (umask 077
+     set -C
+     .venv/bin/python -c 'from secrets import token_hex; print(token_hex(32))' > "$MAA_PSEUDO_SALT_FILE")
+fi
+```
+
+Le fichier contient le sel sur une ligne. Définissez `MAA_PSEUDO_SALT_FILE` dans le terminal qui lance dbt. DuckDB lit le fichier pendant la requête.
+
 ## Budget mémoire indicatif
 | Service | RAM |
 |---|---|

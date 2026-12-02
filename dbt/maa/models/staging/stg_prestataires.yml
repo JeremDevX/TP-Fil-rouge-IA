@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: stg_prestataires
+    description: Une ligne par garage ou artisan, sans raison sociale ni SIRET.
+    columns:
+      - name: id_prestataire
+        data_tests: [unique, not_null]
+      - name: type_prestataire
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [garage, artisan]}
+      - name: code_postal
+        description: Cinq chiffres, avec les zéros en tête conservés. Vide si absent ou malformé.
+      - name: agree_maa
+        data_tests: [not_null]
+
+unit_tests:
+  - name: stg_prestataires_ecarte_les_valeurs_hors_domaine
+    model: stg_prestataires
+    overrides:
+      # La table d'import simulée existe seulement dans la requête du test.
+      macros: {load_relation: true}
+    given:
+      - input: source('bronze', 'prestataires')
+        format: sql
+        rows: |
+          select id_prestataire, type_prestataire, code_postal,
+              'true' as agree_maa, 'version-test' as _source_sha256
+          from (values
+              ('valide', 'garage', ' 01000 '),
+              ('invalide', 'hors-domaine', '01abc'),
+              ('manquant', 'artisan', null)
+          ) as fixture(id_prestataire, type_prestataire, code_postal)
+      - input: source('bronze', 'referentiels_imports')
+        format: sql
+        rows: select 'prestataires' as referentiel, 'version-test' as _source_sha256, 1 as ordre_import
+    expect:
+      rows:
+        - {id_prestataire: valide, type_prestataire: garage, code_postal: '01000'}
+        - {id_prestataire: invalide, type_prestataire: null, code_postal: null}
+        - {id_prestataire: manquant, type_prestataire: artisan, code_postal: null}

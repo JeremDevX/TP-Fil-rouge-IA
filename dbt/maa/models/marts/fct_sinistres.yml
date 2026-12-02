@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: fct_sinistres
+    description: Table de faits, une ligne par sinistre valide.
+    columns:
+      - name: id_sinistre
+        data_tests: [unique, not_null]
+      - name: id_contrat
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('stg_rattachements_contrats')", field: id_contrat}
+      - name: assure_key
+        description: Numéro d'assuré remplacé par un code. Reste une donnée personnelle.
+        data_tests: [not_null]
+      - name: id_prestataire
+        description: Facultatif. Un identifiant renseigné doit correspondre à un prestataire.
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('stg_prestataires')", field: id_prestataire}
+      - name: canal_declaration
+        description: Code de canal connu, ou NULL si la source ne fournit aucun code reconnu.
+      - name: date_survenance
+        data_tests: [not_null]
+      - name: date_declaration
+        data_tests: [not_null]
+      - name: montant_declare
+        data_tests: [not_null]
