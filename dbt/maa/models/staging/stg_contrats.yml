@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: stg_contrats
-    description: Une ligne par contrat, avec dates et montants convertis.
+    description: Une ligne par contrat de l'export courant, avec dates et montants convertis.
     columns:
       - name: id_contrat
         data_tests: [unique, not_null]
@@ -16,4 +16,5 @@ models:
       - name: date_debut
         data_tests: [not_null]
       - name: plafond_garantie
+        description: Montant entier strictement positif. Un plafond absent ou invalide fait échouer le contrôle.
         data_tests: [not_null]

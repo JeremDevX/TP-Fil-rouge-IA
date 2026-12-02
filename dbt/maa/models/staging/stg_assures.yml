@@ -7,13 +7,54 @@ models:
       - name: id_assure
         data_tests: [unique, not_null]
       - name: sexe
-        data_tests: [not_null]
+        description: Champ d'audit obligatoire. Une valeur absente ou hors domaine échoue au test not_null.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [F, M]}
       - name: date_naissance
         data_tests: [not_null]
+      - name: code_postal
+        description: Cinq chiffres, avec les zéros en tête conservés. Vide si absent ou malformé.
       - name: zone
         data_tests:
           - not_null
           - accepted_values:
               arguments: {values: [urbaine, periurbaine, rurale]}
+      - name: csp
+        description: Catégorie socioprofessionnelle, vide si absente ou hors de la nomenclature du TP.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [cadre, employe, ouvrier, artisan_commercant, etudiant, retraite, profession_intermediaire, sans_activite]
       - name: date_adhesion
         data_tests: [not_null]
+
+unit_tests:
+  - name: stg_assures_ecarte_les_valeurs_hors_domaine
+    model: stg_assures
+    overrides:
+      # La table d'import simulée existe seulement dans la requête du test.
+      macros: {load_relation: true}
+    given:
+      - input: source('bronze', 'assures')
+        format: sql
+        rows: |
+          select id_assure, sexe, csp, code_postal, zone,
+              null::varchar as date_naissance, null::varchar as date_adhesion,
+              'version-test' as _source_sha256
+          from (values
+              ('valide', 'F', 'profession_intermediaire', ' 01000 ', 'periurbaine'),
+              ('trop-long', 'M', 'artisan_commercant', '012345', 'urbaine'),
+              ('invalide', 'hors-domaine', 'hors-domaine', 'hors-format', 'hors-domaine'),
+              ('manquant', '', null, ' ', 'rurale')
+          ) as fixture(id_assure, sexe, csp, code_postal, zone)
+      - input: source('bronze', 'referentiels_imports')
+        format: sql
+        rows: select 'assures' as referentiel, 'version-test' as _source_sha256, 1 as ordre_import
+    expect:
+      rows:
+        - {id_assure: valide, sexe: F, csp: profession_intermediaire, code_postal: '01000', zone: periurbaine}
+        - {id_assure: trop-long, sexe: M, csp: artisan_commercant, code_postal: null, zone: urbaine}
+        - {id_assure: invalide, sexe: null, csp: null, code_postal: null, zone: null}
+        - {id_assure: manquant, sexe: null, csp: null, code_postal: null, zone: rurale}

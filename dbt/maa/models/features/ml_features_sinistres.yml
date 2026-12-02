@@ -2,7 +2,11 @@ version: 2
 
 models:
   - name: ml_features_sinistres
-    description: Une ligne par sinistre valide. Seules les colonnes de rôle feature peuvent servir au score.
+    description: >-
+      Une ligne par sinistre valide. Seules les colonnes de rôle feature peuvent servir au score.
+      Les variables de contrat et de prestataire viennent du dernier export de chaque référentiel
+      enregistré strictement avant 00 h 00 UTC le jour de déclaration.
+      Elles restent inconnues sans export daté ou si l'identifiant est absent de cet export.
     columns:
       - name: id_sinistre
         config: {meta: {role: identifiant}}
@@ -14,20 +18,19 @@ models:
         config: {meta: {role: feature}}
         data_tests: [not_null]
       - name: canal_declaration
+        description: Vide si le canal est inconnu.
         config: {meta: {role: feature}}
-        data_tests: [not_null]
       - name: montant_declare
         config: {meta: {role: feature}}
         data_tests: [not_null]
       - name: ratio_montant_plafond
+        description: Vide en l'absence de plafond strictement positif connu à la déclaration.
         config: {meta: {role: feature}}
-        data_tests: [not_null]
       - name: delai_declaration_jours
         config: {meta: {role: feature}}
         data_tests: [not_null]
       - name: anciennete_contrat_jours
         config: {meta: {role: feature}}
-        data_tests: [not_null]
       - name: heure_survenance
         config: {meta: {role: feature}}
         data_tests: [not_null]
@@ -45,19 +48,19 @@ models:
         data_tests: [not_null]
       - name: produit
         config: {meta: {role: feature}}
-        data_tests: [not_null]
       - name: formule
         config: {meta: {role: feature}}
-        data_tests: [not_null]
       - name: franchise
+        description: Vide si la franchise est absente ou inconnue à la déclaration.
         config: {meta: {role: feature}}
-        data_tests: [not_null]
       - name: prestataire_agree
-        description: Vide si le sinistre n'a pas de prestataire.
+        description: Vide en l'absence de prestataire ou d'agrément connu à la déclaration.
         config: {meta: {role: feature}}
       - name: nb_sinistres_12m_avant
+        description: >-
+          Nombre de dossiers déclarés dans les 365 jours précédents, rattachés au même assuré
+          d'après le contrat connu à la date de chaque déclaration. Vide si l'assuré est inconnu.
         config: {meta: {role: feature}}
-        data_tests: [not_null]
       - name: label
         description: 1 fraude confirmée, 0 sinistre légitime, vide si non enquêté (inconnu).
         config: {meta: {role: label}}

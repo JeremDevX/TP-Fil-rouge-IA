@@ -4,6 +4,7 @@ import csv
 import hashlib
 import io
 from contextlib import closing
+from datetime import datetime, timezone
 from pathlib import Path
 
 import duckdb
@@ -55,24 +56,39 @@ def load_referentiels(db, directory):
                 _source_sha256 VARCHAR NOT NULL,
                 ordre_import BIGINT NOT NULL DEFAULT nextval('bronze.ordre_import_referentiel'),
                 PRIMARY KEY (referentiel, _source_sha256)
-            )
+            );
+            ALTER TABLE bronze.referentiels_imports ADD COLUMN IF NOT EXISTS enregistre_le TIMESTAMPTZ
         """)
-        for table, columns in COLUMNS.items():
-            try:
-                digest, new_export = load_export(db, directory, table, columns)
+        try:
+            exports = {}
+            for table, columns in COLUMNS.items():
+                exports[table] = load_export(db, directory, table, columns)
+
+            # Les exports de la transaction deviennent disponibles ensemble.
+            enregistre_le = datetime.now(timezone.utc)
+            for table, (digest, new_export) in exports.items():
                 if table in VERSIONED_REFERENTIALS:
                     # Initialiser aussi le suivi quand l'export choisi existe déjà en bronze.
                     db.execute("""
-                        INSERT INTO bronze.referentiels_imports (referentiel, _source_sha256)
-                        SELECT ?, ?
+                        INSERT INTO bronze.referentiels_imports (referentiel, _source_sha256, enregistre_le)
+                        SELECT ?, ?, ?
                         WHERE ? OR NOT EXISTS (
                             SELECT 1 FROM bronze.referentiels_imports WHERE referentiel = ?
                         )
                         ON CONFLICT DO NOTHING
-                    """, [table, digest, new_export, table])
-            except (duckdb.Error, csv.Error, UnicodeError) as error:
-                # Le lecteur CSV peut inclure une ligne confidentielle dans son erreur.
-                raise ValueError(f"{table}.csv : import impossible ({type(error).__name__})") from None
+                    """, [table, digest, enregistre_le, new_export, table])
+                    # Après migration, un rejeu du courant établit que l'export est disponible maintenant.
+                    db.execute("""
+                        UPDATE bronze.referentiels_imports
+                        SET enregistre_le = ?
+                        WHERE referentiel = ? AND _source_sha256 = ? AND enregistre_le IS NULL
+                          AND ordre_import = (
+                              SELECT max(ordre_import) FROM bronze.referentiels_imports WHERE referentiel = ?
+                          )
+                    """, [enregistre_le, table, digest, table])
+        except (duckdb.Error, csv.Error, UnicodeError) as error:
+            # Le lecteur CSV peut inclure une ligne confidentielle dans son erreur.
+            raise ValueError(f"{table}.csv : import impossible ({type(error).__name__})") from None
         db.execute("COMMIT")
     except Exception:
         db.execute("ROLLBACK")

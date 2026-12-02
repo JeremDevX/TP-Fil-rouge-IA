@@ -6,3 +6,4 @@ where f.label is distinct from case e.conclusion
     when 'fraude_confirmee' then 1
     when 'sinistre_legitime' then 0
 end
+   or f._meta_date_cloture_enquete is distinct from e.date_cloture

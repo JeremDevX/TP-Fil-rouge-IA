@@ -15,6 +15,6 @@ sources:
       - name: prestataires
         meta: {owner: "Direction Achats", steward: "steward.prestataires@maa", sensibilite: "C2 - interne"}
       - name: referentiels_imports
-        description: Empreintes et ordre d'import des quatre référentiels.
+        description: Empreintes, ordre d'import et premier instant d'enregistrement connu des quatre référentiels.
       - name: enquetes
         meta: {owner: "Cellule Anti-Fraude", steward: "steward.enquetes@maa", sensibilite: "C4 - données relatives à des soupçons d'infraction"}

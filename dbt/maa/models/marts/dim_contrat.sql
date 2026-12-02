@@ -9,4 +9,4 @@ select
     prime_annuelle,
     franchise,
     plafond_garantie
-from {{ ref('stg_contrats') }}
+from {{ ref('stg_rattachements_contrats') }}
