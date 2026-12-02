@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_contrats
+    description: Une ligne par contrat, avec dates et montants convertis.
+    columns:
+      - name: id_contrat
+        data_tests: [unique, not_null]
+      - name: id_assure
+        data_tests: [not_null]
+      - name: produit
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [auto, habitation]}
+      - name: date_debut
+        data_tests: [not_null]
+      - name: plafond_garantie
+        data_tests: [not_null]

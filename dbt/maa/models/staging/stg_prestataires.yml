@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: stg_prestataires
+    description: Une ligne par garage ou artisan, sans raison sociale ni SIRET.
+    columns:
+      - name: id_prestataire
+        data_tests: [unique, not_null]
+      - name: type_prestataire
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [garage, artisan]}
+      - name: agree_maa
+        data_tests: [not_null]

@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: sinistres_rejets
+    description: Quarantaine, un sinistre invalide par ligne avec son motif.
+    columns:
+      - name: id_sinistre
+        description: Vide si le message est illisible ou sans numéro.
+        data_tests: [unique]
+      - name: motif_rejet
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [json_invalide, id_sinistre_manquant, contrat_manquant, date_incoherente, montant_invalide, type_inconnu]
