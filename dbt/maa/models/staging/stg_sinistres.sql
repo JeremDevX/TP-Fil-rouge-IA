@@ -18,7 +18,14 @@ types as (
         try_cast(payload ->> '$.date_survenance' as date) as date_survenance,
         try_cast(payload ->> '$.date_declaration' as date) as date_declaration,
         lower(trim(payload ->> '$.type_sinistre')) as type_sinistre,
-        payload ->> '$.id_contrat' as id_contrat
+        payload ->> '$.id_contrat' as id_contrat,
+        payload ->> '$.id_prestataire' as id_prestataire,
+        payload ->> '$.canal_declaration' as canal_declaration,
+        try_cast(payload ->> '$.heure_survenance' as integer) as heure_survenance,
+        try_cast(payload ->> '$.nb_tiers' as integer) as nb_tiers,
+        try_cast(payload ->> '$.temoins' as boolean) as temoins,
+        try_cast(payload ->> '$.photos_jointes' as integer) as photos_jointes,
+        try_cast(payload ->> '$.constat_amiable' as boolean) as constat_amiable
     from evenements
 )
 
