@@ -305,6 +305,31 @@ VÉRIFICATION : Build ciblé sur DuckDB temporaire avec six modèles et
 TEMPS      : À compléter (gain ou perte non estimé)
 --------------------------------------------------------------------------------
 
+ENTRÉE 011 — À COMPLÉTER
+--------------------------------------------------------------------------------
+#ID        : 011
+DATE       : 2026-12-02
+AUTEUR     : Jérémie
+LOT TP     : L2
+OUTIL      : Codex
+POURQUOI   : Renforcer les règles du dépôt pour éviter de publier par Git
+             une valeur destinée à rester locale, notamment le sel de
+             pseudonymisation.
+DEMANDE    : Proposer les interdictions à ajouter dans AGENTS.md, reprendre
+             la formulation à l’infinitif et insérer le texte retenu.
+RÉSULTAT   : ACCEPTÉ APRÈS CORRECTION
+CE QUI A ÉTÉ REFUSÉ / CORRIGÉ :
+             La proposition a été reformulée à l’infinitif dans la puce
+             « Interdit » de la section Permissions. L’ajout couvre l’usage
+             d’un sel de repli, le stockage du fichier de sel dans le dépôt,
+             l’exposition de sa valeur dans les sorties dbt et le texte
+             libre non validé dans Gold ou ML.
+VÉRIFICATION : Ajout relu et comparé au texte retenu. Le diff d’AGENTS.md
+               est limité à la puce « Interdit ». Les répertoires dbt
+               target et logs sont ignorés par Git.
+TEMPS      : À compléter (gain ou perte non estimé)
+--------------------------------------------------------------------------------
+
 BILAN FINAL (obligatoire, 10-15 lignes)
 - Où l'IA vous a fait gagner le plus de temps :
 - Où elle vous a induits en erreur :
