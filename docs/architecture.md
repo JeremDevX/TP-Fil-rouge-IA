@@ -47,6 +47,8 @@ Pour les assurés, contrats, prestataires et enquêtes, le TP fournit quatre fic
 
 Depuis la racine, `.venv/bin/python ingestion/load_referentiels.py` charge les quatre fichiers et affiche uniquement les effectifs. Les champs restent du texte pour conserver notamment les zéros en tête. L’empreinte du contenu (`_source_sha256`) identifie chaque version dans sa table. Recharger un fichier identique conserve les effectifs. Un fichier modifié ajoute une version complète. Pour comparer deux imports ou joindre ces données, il faut sélectionner une seule version par table. Si un des quatre fichiers est invalide, le lot entier est annulé.
 
+Silver utilise le dernier export enregistré pour les contrats et les prestataires. Le rejeu d’un export connu conserve la version courante. Sur une ancienne base qui contient plusieurs versions sans suivi d’import, relancer le chargeur avec les fichiers retenus, puis relancer dbt.
+
 ### Apprendre sur le passé, orienter le dossier du jour · L5–L7
 
 **Entraînement.** Une conclusion d’enquête connue constitue une étiquette, ou *label*. Seuls les dossiers dont la conclusion est disponible à la date de coupure servent à l’entraînement supervisé. L’équipe compare au moins deux algorithmes et un score fondé sur des règles, sur les mêmes périodes. Elle teste aussi l’apport de la ressemblance entre descriptions avec et sans cette variable. Pour un dossier de mars, la ressemblance maximale se calcule sur les autres fraudes confirmées avant sa déclaration ; une enquête clôturée en juin ne peut pas l’éclairer rétrospectivement.

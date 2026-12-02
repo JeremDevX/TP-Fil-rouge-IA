@@ -15,16 +15,17 @@ COLUMNS = {
     "prestataires": "id_prestataire raison_sociale type_prestataire code_postal agree_maa siret".split(),
     "enquetes": "id_sinistre date_ouverture date_cloture conclusion enqueteur".split(),
 }
+VERSIONED_REFERENTIALS = {"contrats", "prestataires"}
 
 
-def load_export(db, directory, table, columns):
+def load_export(db, directory, table, columns) -> tuple[str, bool]:
     path = directory / f"{table}.csv"
     content = path.read_bytes()
     digest = hashlib.sha256(content).hexdigest()
     fields = ", ".join(f"{column} VARCHAR" for column in columns)
     db.execute(f"CREATE TABLE IF NOT EXISTS bronze.{table} ({fields}, _source_sha256 VARCHAR NOT NULL)")
     if db.execute(f"SELECT 1 FROM bronze.{table} WHERE _source_sha256 = ? LIMIT 1", [digest]).fetchone():
-        return
+        return digest, False
 
     # Lire les mêmes octets que ceux de l'empreinte, même si un export est remplacé.
     with io.TextIOWrapper(io.BytesIO(content), encoding="utf-8-sig", newline="") as stream:
@@ -40,15 +41,35 @@ def load_export(db, directory, table, columns):
         names = ", ".join([*columns, "_source_sha256"])
         placeholders = ", ".join("?" for _ in range(len(columns) + 1))
         db.executemany(f"INSERT INTO bronze.{table} ({names}) VALUES ({placeholders})", batch)
+    return digest, True
 
 
 def load_referentiels(db, directory):
     db.execute("BEGIN TRANSACTION")
     try:
         db.execute("CREATE SCHEMA IF NOT EXISTS bronze")
+        db.execute("""
+            CREATE SEQUENCE IF NOT EXISTS bronze.ordre_import_referentiel;
+            CREATE TABLE IF NOT EXISTS bronze.referentiels_imports (
+                referentiel VARCHAR NOT NULL,
+                _source_sha256 VARCHAR NOT NULL,
+                ordre_import BIGINT NOT NULL DEFAULT nextval('bronze.ordre_import_referentiel'),
+                PRIMARY KEY (referentiel, _source_sha256)
+            )
+        """)
         for table, columns in COLUMNS.items():
             try:
-                load_export(db, directory, table, columns)
+                digest, new_export = load_export(db, directory, table, columns)
+                if table in VERSIONED_REFERENTIALS:
+                    # Initialiser aussi le suivi quand l'export choisi existe déjà en bronze.
+                    db.execute("""
+                        INSERT INTO bronze.referentiels_imports (referentiel, _source_sha256)
+                        SELECT ?, ?
+                        WHERE ? OR NOT EXISTS (
+                            SELECT 1 FROM bronze.referentiels_imports WHERE referentiel = ?
+                        )
+                        ON CONFLICT DO NOTHING
+                    """, [table, digest, new_export, table])
             except (duckdb.Error, csv.Error, UnicodeError) as error:
                 # Le lecteur CSV peut inclure une ligne confidentielle dans son erreur.
                 raise ValueError(f"{table}.csv : import impossible ({type(error).__name__})") from None

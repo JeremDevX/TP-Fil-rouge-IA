@@ -220,6 +220,42 @@ VÉRIFICATION : dbt build --select stg_sinistres sur une base DuckDB temporaire.
 TEMPS      : À compléter (gain ou perte non estimé)
 --------------------------------------------------------------------------------
 
+ENTRÉE 009 — À COMPLÉTER
+--------------------------------------------------------------------------------
+#ID        : 009
+DATE       : 2026-12-02
+AUTEUR     : Jérémie
+LOT TP     : L2
+OUTIL      : Codex, seconde IA pour la revue et les corrections
+POURQUOI   : Obtenir un second avis sur la quarantaine et les modèles
+             contrats et prestataires réalisés par ma collègue avec Claude.
+             Je voulais vérifier ce que les tests du jeu nominal ne
+             montraient pas.
+DEMANDE    : Relire les trois modèles et leurs tests, puis appliquer les
+             cinq corrections retenues à partir de cas reproduits.
+RÉSULTAT   : ACCEPTÉ APRÈS CORRECTION
+CE QUI A ÉTÉ REFUSÉ / CORRIGÉ :
+             1. Deux exports rendaient les identifiants non uniques.
+                Silver lit le dernier export enregistré. Le rejeu d’un
+                ancien fichier ne réactive pas les lignes retirées.
+             2. Un rejet remplacé par un doublon passait les tests.
+                La comparaison des positions détecte le rejet manquant
+                et la ligne en trop, même si le total est identique.
+             3. Une date de fin, une prime et une franchise illisibles
+                devenaient NULL sans alerte. Un test dbt signale désormais
+                les valeurs renseignées qui échouent à la conversion.
+             4. Le montant brut pouvait recopier un texte libre en Gold.
+                La quarantaine conserve le motif et la provenance Bronze.
+             5. Un code postal composé d’espaces était gardé. Il devient
+                NULL et le typage texte préserve les zéros en tête.
+VÉRIFICATION : Build ciblé sur DuckDB temporaire avec 4 modèles et 17 tests
+               réussis. Jeu du TP avec 117 rejets, 4 909 contrats et 120
+               prestataires. Quatre tests pytest réussis. Les essais
+               négatifs signalent 2 écarts de quarantaine et 3 conversions
+               invalides. Vérification sur fichiers, Kafka réel non testé.
+TEMPS      : À compléter (gain ou perte non estimé)
+--------------------------------------------------------------------------------
+
 BILAN FINAL (obligatoire, 10-15 lignes)
 - Où l'IA vous a fait gagner le plus de temps :
 - Où elle vous a induits en erreur :

@@ -2,6 +2,6 @@
 select
     nullif(trim(id_prestataire), '') as id_prestataire,
     type_prestataire,
-    nullif(code_postal, '') as code_postal,
+    nullif(trim(code_postal), '') as code_postal,
     try_cast(agree_maa as boolean) as agree_maa
-from {{ source('bronze', 'prestataires') }}
+from {{ referentiel_courant('prestataires') }}
