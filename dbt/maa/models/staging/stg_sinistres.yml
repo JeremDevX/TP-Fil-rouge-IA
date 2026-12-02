@@ -1,0 +1,57 @@
+version: 2
+
+unit_tests:
+  - name: stg_sinistres_dedoublonne_et_conserve_les_rejets
+    model: stg_sinistres
+    given:
+      - input: source('bronze', 'sinistres_events')
+        format: sql
+        rows: |
+          select
+              case when "offset" = 2 then '{invalide'
+                   else json_object(
+                       'id_sinistre', id_sinistre,
+                       'id_contrat', id_contrat,
+                       'date_survenance', '2025-01-02',
+                       'date_declaration', '2025-01-03',
+                       'montant_declare', '1234,56',
+                       'type_sinistre', ' COLLISION ',
+                       'description', 'Déclaration de test'
+                   )::varchar
+              end as payload,
+              0::integer as partition,
+              "offset"::bigint as "offset",
+              '2025-01-03 10:00:00+00'::timestamptz as ingested_at,
+              'test' as source
+          from (values
+              (0, 'test-1', 'contrat-test'),
+              (1, 'test-1', 'contrat-test'),
+              (2, null, null),
+              (3, null, 'contrat-test'),
+              (4, '  ', 'contrat-test'),
+              (5, 'test-2', ''),
+              (6, 'test-3', '  '),
+              (7, 'test-4', null)
+          ) as fixture("offset", id_sinistre, id_contrat)
+    expect:
+      rows:
+        - &valide
+          offset: 0
+          id_sinistre: test-1
+          id_contrat: contrat-test
+          montant_declare: 1234.56
+          type_sinistre: collision
+          description: Déclaration de test
+          motif_rejet: null
+        - offset: 2
+          id_sinistre: null
+          id_contrat: null
+          montant_declare: null
+          type_sinistre: null
+          description: null
+          motif_rejet: json_invalide
+        - {<<: *valide, offset: 3, id_sinistre: null, motif_rejet: id_sinistre_manquant}
+        - {<<: *valide, offset: 4, id_sinistre: null, motif_rejet: id_sinistre_manquant}
+        - {<<: *valide, offset: 5, id_sinistre: test-2, id_contrat: null, motif_rejet: contrat_manquant}
+        - {<<: *valide, offset: 6, id_sinistre: test-3, id_contrat: null, motif_rejet: contrat_manquant}
+        - {<<: *valide, offset: 7, id_sinistre: test-4, id_contrat: null, motif_rejet: contrat_manquant}
