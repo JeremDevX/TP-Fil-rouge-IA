@@ -269,6 +269,42 @@ VÉRIFICATION : Build ciblé sur DuckDB temporaire avec 4 modèles et 17 tests
 TEMPS      : À compléter (gain ou perte non estimé)
 --------------------------------------------------------------------------------
 
+ENTRÉE 010 — À COMPLÉTER
+--------------------------------------------------------------------------------
+#ID        : 010
+DATE       : 2026-12-02
+AUTEUR     : Jérémie
+LOT TP     : L2
+OUTIL      : Codex, seconde IA pour la revue et les corrections
+POURQUOI   : Obtenir un second avis sur la table des sinistres valides
+             et ses tests, réalisés par ma collègue avec Claude.
+DEMANDE    : Relire fct_sinistres, reproduire les constats et appliquer
+             les cinq corrections retenues.
+RÉSULTAT   : ACCEPTÉ APRÈS CORRECTION
+CE QUI A ÉTÉ REFUSÉ / CORRIGÉ :
+             1. Un témoin apparaissait dans le SQL compilé, le manifeste
+                et le journal dbt. DuckDB lit désormais le sel dans un
+                fichier local obligatoire. La valeur de repli est retirée.
+             2. Le retrait d'un contrat rendait 17 faits sans clé d'assuré.
+                Les faits utilisent le dernier rattachement connu. Ils
+                conservent une ligne chacun après le retrait.
+             3. Un canal hors liste était recopié en Gold. Il devient NULL
+                et les codes connus restent utilisables.
+             4. Une déclaration valide en Silver sans prestataire faisait
+                échouer Gold. Le champ est facultatif. Le contrôle
+                continue de signaler les références renseignées inconnues.
+             5. Un délai faux et un prestataire existant, mais incorrect,
+                passaient les tests. La comparaison Silver/Gold détecte
+                maintenant chacun de ces écarts.
+VÉRIFICATION : Build ciblé sur DuckDB temporaire avec six modèles et
+               29 tests réussis. Jeu du TP avec 11 883 sinistres valides
+               uniques et 117 rejets. Cinq tests pytest réussis. Le test
+               de non-exposition échoue sur l'ancienne macro et passe
+               après correction. Essais de retrait et de parité concluants.
+               Vérification sur fichiers, Kafka réel non testé.
+TEMPS      : À compléter (gain ou perte non estimé)
+--------------------------------------------------------------------------------
+
 BILAN FINAL (obligatoire, 10-15 lignes)
 - Où l'IA vous a fait gagner le plus de temps :
 - Où elle vous a induits en erreur :

@@ -10,12 +10,13 @@ select
     date_diff('day', s.date_survenance, s.date_declaration) as delai_declaration_jours,
     s.heure_survenance,
     s.type_sinistre,
-    s.canal_declaration,
+    case when s.canal_declaration in ('application', 'agence', 'telephone', 'chatbot')
+         then s.canal_declaration end as canal_declaration,
     s.montant_declare,
     s.nb_tiers,
     s.temoins,
     s.photos_jointes,
     s.constat_amiable
 from {{ ref('stg_sinistres') }} as s
-left join {{ ref('stg_contrats') }} as c on c.id_contrat = s.id_contrat
+left join {{ ref('stg_rattachements_contrats') }} as c on c.id_contrat = s.id_contrat
 where s.motif_rejet is null

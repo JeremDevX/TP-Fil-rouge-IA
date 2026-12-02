@@ -5,9 +5,8 @@ profile: maa
 model-paths: ["models"]
 test-paths: ["tests"]
 macro-paths: ["macros"]
+# Sel de pseudonymisation : fichier local référencé par MAA_PSEUDO_SALT_FILE, JAMAIS commité.
 vars:
-  # Sel de pseudonymisation : en production, injecté via variable d'environnement / coffre-fort, JAMAIS commité.
-  pseudo_salt: "{{ env_var('MAA_PSEUDO_SALT', 'sel-de-dev-a-changer') }}"
   date_reference: "2026-01-01"
 models:
   maa:

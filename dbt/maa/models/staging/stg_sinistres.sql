@@ -21,7 +21,7 @@ types as (
         try_cast(payload_json ->> '$.date_declaration' as date) as date_declaration,
         lower(trim(payload_json ->> '$.type_sinistre')) as type_sinistre,
         nullif(trim(payload_json ->> '$.id_contrat'), '') as id_contrat,
-        payload_json ->> '$.id_prestataire' as id_prestataire,
+        nullif(trim(payload_json ->> '$.id_prestataire'), '') as id_prestataire,
         payload_json ->> '$.canal_declaration' as canal_declaration,
         try_cast(payload_json ->> '$.heure_survenance' as integer) as heure_survenance,
         try_cast(payload_json ->> '$.nb_tiers' as integer) as nb_tiers,
