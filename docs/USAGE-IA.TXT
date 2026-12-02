@@ -184,14 +184,18 @@ CE QUI A ÉTÉ REFUSÉ / CORRIGÉ :
                description absente des colonnes.
              - Après cette relecture : des tests ajoutés aux nouveaux modèles,
                et un identifiant vide y compte comme absent.
+             - Relecture de Jérémie (entrée 009), 5 autres corrections sur la
+               quarantaine, les contrats et les prestataires.
+             - Table des sinistres valides (fct_sinistres), reprise de l'essai.
+               Défaut corrigé : sans assuré trouvé, une fausse clé était créée.
+               La clé reste maintenant vide et un test échoue.
              - INCIDENT : une commande de l'IA devait afficher des lignes de
                assures.csv et enquetes.csv. L'IA indique que la sortie a été
                coupée avant, et a supprimé le fichier temporaire.
 VÉRIFICATION : 12 080 messages, 12 000 sinistres distincts, 11 883 valides et
-               117 rejets. dbt build sur les 4 modèles écrits : 21 réussites,
-               0 erreur (4 modèles, 17 tests). Cinq erreurs volontaires sur une
-               copie, toutes détectées. stg_sinistres relu par Jérémie, les
-               autres modèles restent à relire. Kafka non testé ce jour.
+               117 rejets. dbt build : 33 réussites, 0 erreur (5 modèles,
+               28 tests). Montant total identique avant et après la jointure.
+               Erreurs volontaires sur une copie, toutes détectées.
 TEMPS      : gagné environ 3h
 --------------------------------------------------------------------------------
 
