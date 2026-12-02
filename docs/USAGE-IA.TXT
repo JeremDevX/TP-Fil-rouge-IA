@@ -171,19 +171,28 @@ POURQUOI   : faire l'état des lieux du dépôt, comprendre le lot L2 et avancer
              étape par étape (doublons, nettoyage, rejets).
 DEMANDE    : état des lieux, commit de départ et répartition, puis explications
              et aide à l'écriture de stg_sinistres.sql.
-RÉSULTAT   : à compléter (relecture de Jérémie en cours)
+RÉSULTAT   : ACCEPTÉ APRÈS CORRECTION
 CE QUI A ÉTÉ REFUSÉ / CORRIGÉ :
              - Refusé : l'IA a écrit tout L2 sans qu'on le demande. Code mis de
-               côté, puis travail repris pas à pas.
+               côté, puis travail repris pas à pas. La quarantaine, les contrats
+               et les prestataires, issus de cet essai, ont été repris et
+               testés.
              - Oubli de l'IA : 7 champs manquaient dans stg_sinistres. Ajoutés.
+             - Relecture de Jérémie (entrée 008), 5 problèmes corrigés : JSON
+               illisible qui bloquait la vue, sinistres sans identifiant
+               confondus, contrat vide accepté, aucun test du résultat,
+               description absente des colonnes.
+             - Après cette relecture : des tests ajoutés aux nouveaux modèles,
+               et un identifiant vide y compte comme absent.
              - INCIDENT : une commande de l'IA devait afficher des lignes de
                assures.csv et enquetes.csv. L'IA indique que la sortie a été
                coupée avant, et a supprimé le fichier temporaire.
-             - Relecture de Jérémie sur le premier commit : 5 problèmes relevés,
-               qu'il corrige. Détail à compléter.
-VÉRIFICATION : dbt run réussi. 12 080 messages, 12 000 sinistres distincts,
-               11 883 valides et 117 rejets. Aucun test dbt commité.
-TEMPS      : à estimer par l'auteur
+VÉRIFICATION : 12 080 messages, 12 000 sinistres distincts, 11 883 valides et
+               117 rejets. dbt build sur les 4 modèles écrits : 21 réussites,
+               0 erreur (4 modèles, 17 tests). Cinq erreurs volontaires sur une
+               copie, toutes détectées. stg_sinistres relu par Jérémie, les
+               autres modèles restent à relire. Kafka non testé ce jour.
+TEMPS      : gagné environ 3h
 --------------------------------------------------------------------------------
 
 ENTRÉE 008 — À COMPLÉTER
