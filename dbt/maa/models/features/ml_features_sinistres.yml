@@ -1,0 +1,81 @@
+version: 2
+
+models:
+  - name: ml_features_sinistres
+    description: Une ligne par sinistre valide. Seules les colonnes de rôle feature peuvent servir au score.
+    columns:
+      - name: id_sinistre
+        config: {meta: {role: identifiant}}
+        data_tests: [unique, not_null]
+      - name: date_declaration
+        config: {meta: {role: technique}}
+        data_tests: [not_null]
+      - name: type_sinistre
+        config: {meta: {role: feature}}
+        data_tests: [not_null]
+      - name: canal_declaration
+        config: {meta: {role: feature}}
+        data_tests: [not_null]
+      - name: montant_declare
+        config: {meta: {role: feature}}
+        data_tests: [not_null]
+      - name: ratio_montant_plafond
+        config: {meta: {role: feature}}
+        data_tests: [not_null]
+      - name: delai_declaration_jours
+        config: {meta: {role: feature}}
+        data_tests: [not_null]
+      - name: anciennete_contrat_jours
+        config: {meta: {role: feature}}
+        data_tests: [not_null]
+      - name: heure_survenance
+        config: {meta: {role: feature}}
+        data_tests: [not_null]
+      - name: nb_tiers
+        config: {meta: {role: feature}}
+        data_tests: [not_null]
+      - name: temoins
+        config: {meta: {role: feature}}
+        data_tests: [not_null]
+      - name: photos_jointes
+        config: {meta: {role: feature}}
+        data_tests: [not_null]
+      - name: constat_amiable
+        config: {meta: {role: feature}}
+        data_tests: [not_null]
+      - name: produit
+        config: {meta: {role: feature}}
+        data_tests: [not_null]
+      - name: formule
+        config: {meta: {role: feature}}
+        data_tests: [not_null]
+      - name: franchise
+        config: {meta: {role: feature}}
+        data_tests: [not_null]
+      - name: prestataire_agree
+        description: Vide si le sinistre n'a pas de prestataire.
+        config: {meta: {role: feature}}
+      - name: nb_sinistres_12m_avant
+        config: {meta: {role: feature}}
+        data_tests: [not_null]
+      - name: label
+        description: 1 fraude confirmée, 0 sinistre légitime, vide si non enquêté (inconnu).
+        config: {meta: {role: label}}
+        data_tests:
+          - accepted_values:
+              arguments: {values: [0, 1], quote: false}
+      - name: _meta_date_cloture_enquete
+        description: Date où le label devient connu. Jamais utilisée pour le score.
+        config: {meta: {role: technique}}
+      - name: _audit_tranche_age
+        description: Contrôle d'équité seulement, jamais pour le score.
+        config: {meta: {role: audit}}
+        data_tests: [not_null]
+      - name: _audit_zone
+        description: Contrôle d'équité seulement, jamais pour le score.
+        config: {meta: {role: audit}}
+        data_tests: [not_null]
+      - name: _audit_sexe
+        description: Contrôle d'équité seulement, jamais pour le score.
+        config: {meta: {role: audit}}
+        data_tests: [not_null]
